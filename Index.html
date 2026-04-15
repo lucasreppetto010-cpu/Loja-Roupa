@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reppetto Outlet</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo">R</div>
+            <div class="brand-text">
+                <div class="brand-name">Reppetto Outlet</div>
+                <div class="brand-sub">Loja de roupas</div>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <button class="btn ghost" id="btnAdmin">Admin</button>
+            <button class="btn ghost" id="btnCart">
+                Carrinho <span class="badge" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Menu fixo de categorias -->
+    <nav class="catbar">
+        <div class="catbar-inner">
+            <button class="catbtn" data-cat="Moletons">Moletons</button>
+            <button class="catbtn" data-cat="Camisetas">Camisetas</button>
+            <button class="catbtn" data-cat="Calças">Calças</button>
+            <button class="catbtn" data-cat="Bermudas">Bermudas</button>
+            <button class="catbtn" data-cat="Tênis">Tênis</button>
+            <button class="catbtn" data-cat="Acessórios">Acessórios</button>
+            <span class="catsep"></span>
+            <button class="catbtn ghost" data-cat="">Ver tudo</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-left">
+                <h1>Looks chamativos, preço de outlet.</h1>
+                <p>
+                    Clique no produto para ver detalhes e tamanhos. Adicione ao carrinho e finalize no WhatsApp.
+                </p>
+
+                <div class="hero-row">
+                    <input id="searchInput" class="input" placeholder="Buscar produto..." />
+
+                    <select id="categorySelect" class="input">
+                        <option value="">Todas as categorias</option>
+                    </select>
+
+                    <select id="sortSelect" class="input">
+                        <option value="relevance">Ordenar: padrão</option>
+                        <option value="price_asc">Menor preço</option>
+                        <option value="price_desc">Maior preço</option>
+                        <option value="name_asc">Nome (A-Z)</option>
+                        <option value="name_desc">Nome (Z-A)</option>
+                    </select>
+                </div>
+                <br>
+
+                <div class="hero-right">
+                    <div class="hero-card">
+                        <div class="hero-card-title">Atendimento</div>
+                        <div class="hero-card-text">Finalize seu pedido pelo WhatsApp com mensagem pronta.</div>
+                    </div>
+                </div>
+        </section>
+
+        <section class="grid-head" id="catalogo">
+            <h2>Vestuário</h2>
+            <div class="muted" id="resultsInfo"></div>
+        </section>
+
+        <section class="grid" id="productsGrid"></section>
+    </main>
+
+    <!-- Drawer Carrinho -->
+    <aside class="drawer" id="cartDrawer" aria-hidden="true">
+        <div class="drawer-header">
+            <div>
+                <div class="drawer-title">Seu carrinho</div>
+                <div class="muted" id="cartSubtitle">Itens selecionados</div>
+            </div>
+            <button class="icon-btn" id="btnCloseCart" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="drawer-body" id="cartItems"></div>
+
+        <div class="drawer-footer">
+            <div class="row-between">
+                <div class="muted">Total</div>
+                <div class="total" id="cartTotal">R$ 0,00</div>
+            </div>
+
+            <input class="input" id="customerName" placeholder="Seu nome (opcional)" />
+
+            <button class="btn primary" id="btnCheckoutWhats">Finalizar no WhatsApp</button>
+            <button class="btn ghost" id="btnClearCart">Limpar carrinho</button>
+        </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" hidden></div>
+
+    <!-- Modal Produto -->
+    <div class="modal" id="productModal" hidden>
+        <div class="modal-card">
+            <button class="icon-btn modal-close" id="btnCloseProduct" aria-label="Fechar">✕</button>
+
+            <div class="modal-content">
+                <div class="modal-media">
+                    <img id="modalImage" alt="Imagem do produto" />
+                </div>
+
+                <div class="modal-info">
+                    <div class="modal-title" id="modalName"></div>
+
+                    <div class="modal-meta">
+                        <span class="pill" id="modalCategory"></span>
+                        <span class="pill" id="modalStock"></span>
+                    </div>
+
+                    <div class="price" id="modalPrice"></div>
+                    <p class="desc" id="modalDesc"></p>
+
+                    <div class="sizes">
+                        <div class="label">Tamanhos</div>
+                        <div class="sizes-row" id="sizesRow"></div>
+                    </div>
+
+                    <div class="qty-row">
+                        <div class="label">Quantidade</div>
+                        <div class="qty">
+                            <button class="icon-btn" id="qtyMinus">−</button>
+                            <input id="qtyInput" class="input qty-input" value="1" inputmode="numeric" />
+                            <button class="icon-btn" id="qtyPlus">+</button>
+                        </div>
+                    </div>
+
+                    <button class="btn primary" id="btnAddToCart">Adicionar ao carrinho</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div class="modal" id="adminLoginModal" hidden>
+        <div class="modal-card login-card">
+            <button class="icon-btn modal-close" id="btnCloseAdminLogin" aria-label="Fechar">✕</button>
+
+            <div class="login-inner">
+                <div class="modal-title">Acesso do Admin</div>
+                <div class="muted" style="margin-top:6px">Entre para adicionar/remover/editar produtos.</div>
+
+                <form id="adminLoginForm" class="login-form">
+                    <div>
+                        <label class="label">Usuário</label>
+                        <input class="input" id="adminUser" autocomplete="username" required />
+                    </div>
+
+                    <div>
+                        <label class="label">Senha</label>
+                        <input class="input" id="adminPass" type="password" autocomplete="current-password" required />
+                    </div>
+
+                    <div class="row-between" style="margin-top:8px">
+                        <button type="button" class="btn ghost" id="btnAdminLogout">Sair</button>
+                        <button type="submit" class="btn primary">Entrar</button>
+                    </div>
+
+                    <div class="muted tiny">
+                        Usuário/senha estão no <b>scripts.js</b> (front-end). Para segurança real, precisa backend.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Admin Painel -->
+    <div class="modal" id="adminModal" hidden>
+        <div class="modal-card big">
+            <button class="icon-btn modal-close" id="btnCloseAdmin" aria-label="Fechar">✕</button>
+
+            <div class="admin-head">
+                <div class="admin-config">
+                    <div class="admin-config-title">Configurações da Loja</div>
+                    <div class="admin-config-grid">
+                        <div>
+                            <label class="label">WhatsApp da loja (somente números)</label>
+                            <input class="input" id="adminStoreWhats" placeholder="Ex: 11999999999" />
+                            <div class="muted tiny" style="margin-top:6px">
+                                Esse número alimenta o botão flutuante e a finalização do carrinho.
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="label">Mensagem do botão flutuante (opcional)</label>
+                            <input class="input" id="adminWaDefaultMsg" placeholder="Ex: Oi! Quero ver o catálogo 🙂" />
+                        </div>
+                    </div>
+
+                    <div class="admin-config-actions">
+                        <button class="btn primary" id="btnSaveStoreConfig" type="button">Salvar configurações</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="modal-title">Painel Admin</div>
+                    <div class="muted">Gerencie catálogo, preços, tamanhos e imagens (Base64).</div>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn ghost" id="btnResetDemo">Restaurar demo</button>
+                    <button class="btn ghost" id="btnAdminLogout2">Sair</button>
+                    <button class="btn primary" id="btnNewProduct">Novo produto</button>
+                </div>
+            </div>
+
+            <div class="admin-layout">
+                <div class="admin-list">
+                    <div class="admin-search">
+                        <input id="adminSearch" class="input" placeholder="Buscar no admin..." />
+                    </div>
+                    <div class="admin-items" id="adminItems"></div>
+                </div>
+
+                <form class="admin-form" id="productForm">
+                    <input type="hidden" id="formId" />
+
+                    <div class="form-grid">
+                        <div>
+                            <label class="label">Nome</label>
+                            <input class="input" id="formName" required />
+                        </div>
+
+                        <div>
+                            <label class="label">Categoria</label>
+                            <input class="input" id="formCategory" placeholder="Moletons, Camisetas..." required />
+                            <div class="muted tiny" style="margin-top:6px">
+                                Sugestões: Moletons, Camisetas, Calças, Bermudas, Tênis, Acessórios
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="label">Preço (R$)</label>
+                            <input class="input" id="formPrice" inputmode="decimal" placeholder="79.90" required />
+                        </div>
+
+                        <div>
+                            <label class="label">Estoque</label>
+                            <input class="input" id="formStock" inputmode="numeric" placeholder="10" required />
+                        </div>
+
+                        <div class="full">
+                            <label class="label">Descrição</label>
+                            <textarea class="input textarea" id="formDesc" rows="4"></textarea>
+                        </div>
+
+                        <div class="full">
+                            <label class="label">Tamanhos (separados por vírgula)</label>
+                            <input class="input" id="formSizes" placeholder="P,M,G,GG ou 36,38,40..." />
+                        </div>
+
+                        <div class="full">
+                            <label class="label">Imagem (upload Base64 ou URL)</label>
+                            <input class="input" type="file" id="formImageFile" accept="image/*" />
+                            <input class="input" id="formImageUrl" placeholder="ou cole uma URL de imagem" />
+                            <div class="preview"><img id="formImagePreview" alt="Prévia" /></div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn ghost" id="btnDeleteProduct">Excluir</button>
+                        <div class="spacer"></div>
+                        <button type="button" class="btn ghost" id="btnCancelEdit">Cancelar</button>
+                        <button type="submit" class="btn primary">Salvar</button>
+                    </div>
+
+                    <div class="muted tiny">
+                        Base64 pode “pesar” no localStorage. Prefira imagens menores.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão flutuante WhatsApp -->
+    <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <span class="wa-ico">WA</span>
+        <span class="wa-text">WhatsApp</span>
+    </a>
+
+    <script src="scripts.js" defer></script>
+</body>
+
+</html>
