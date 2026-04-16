@@ -618,6 +618,11 @@ body {
   .admin-layout {
     grid-template-columns: 1fr
   }
+
+  .catbar-inner{
+    display: none;
+  }
+
 }
 
 @media (max-width: 560px) {
@@ -715,3 +720,4 @@ body {
   opacity: .55;
   cursor: not-allowed;
 }
+

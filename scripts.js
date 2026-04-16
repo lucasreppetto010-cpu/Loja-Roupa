@@ -10,6 +10,14 @@ const $ = (id) => document.getElementById(id);
 const brl = (n) => (Number(n) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
 
+function debounce(func, delay) {
+    let timeoutId;
+    return function (...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => func.apply(this, args), delay);
+    };
+}
+
 function safeParse(j, f) { try { return JSON.parse(j) ?? f; } catch { return f; } }
 function esc(s) {
     return String(s ?? "")
@@ -100,8 +108,24 @@ function closeOverlayIfNone() {
 }
 function openModal(id) { $(id).hidden = false; openOverlay(); }
 function closeModal(id) { $(id).hidden = true; closeOverlayIfNone(); }
-function openCart() { $("cartDrawer").classList.add("open"); $("cartDrawer").setAttribute("aria-hidden", "false"); openOverlay(); renderCart(); }
-function closeCart() { $("cartDrawer").classList.remove("open"); $("cartDrawer").setAttribute("aria-hidden", "true"); closeOverlayIfNone(); }
+
+function openCart() {
+    $("cartDrawer").classList.add("open");
+    $("cartDrawer").setAttribute("aria-hidden", "false");
+    $("cartDrawer").removeAttribute("inert");  // Libera interação
+    openOverlay();
+    renderCart();
+}
+
+function closeCart() {
+    $("btnCart").focus();  // Move foco de volta
+
+    $("cartDrawer").classList.remove("open");
+    $("cartDrawer").setAttribute("aria-hidden", "true");
+    $("cartDrawer").setAttribute("inert", "");  // Bloqueia interação
+    closeOverlayIfNone();
+}
+
 function goToCatalog() { $("catalogo")?.scrollIntoView?.({ behavior: "smooth", block: "start" }); }
 
 // ===== catalog =====
